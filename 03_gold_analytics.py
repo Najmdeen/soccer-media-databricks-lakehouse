@@ -168,7 +168,13 @@ league_kpis_df = (
     )
     .join(league_club_counts, on="league_code", how="left")
     .join(league_leaders, on="league_code", how="left")
-    .withColumn("completion_pct", F.round(F.col("finished_matches") / F.col("scheduled_matches"), 4))
+    .withColumn(
+        "completion_pct",
+        F.round(
+            F.when(F.col("scheduled_matches") > 0, F.col("finished_matches") / F.col("scheduled_matches")).otherwise(0.0),
+            4,
+        ),
+    )
     .withColumn(
         "avg_goals_per_match",
         F.round(F.when(F.col("finished_matches") > 0, F.col("total_goals") / F.col("finished_matches")).otherwise(0.0), 3),

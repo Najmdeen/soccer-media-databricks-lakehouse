@@ -126,7 +126,7 @@ matches_parsed_df = (
         F.col("p.score.fullTime.away").alias("full_time_away"),
         F.col("p.score.halfTime.home").alias("half_time_home"),
         F.col("p.score.halfTime.away").alias("half_time_away"),
-        F.element_at(F.col("p.referees.name"), 1).alias("referee_name"),
+        F.try_element_at(F.col("p.referees.name"), F.lit(1)).alias("referee_name"),
         F.to_timestamp("p.lastUpdated").alias("last_updated_ts"),
         F.col("ingested_at"),
     )
@@ -276,7 +276,7 @@ silver_teams_staged = (
         F.col("p.website").alias("website"),
         F.col("p.coach.name").alias("coach_name"),
         F.col("p.coach.nationality").alias("coach_nationality"),
-        F.coalesce(F.size("p.squad"), F.lit(0)).alias("squad_size"),
+        F.when(F.col("p.squad").isNotNull(), F.size("p.squad")).otherwise(F.lit(0)).alias("squad_size"),
         F.to_timestamp("p.lastUpdated").alias("last_updated_ts"),
         F.col("ingested_at"),
     )
